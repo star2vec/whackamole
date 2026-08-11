@@ -1,0 +1,18 @@
+[project]
+name = "whackamole"
+version = "0.0.1"
+description = "Linear probes for agent harness state: does the residual stream track the protocol automaton?"
+requires-python = ">=3.11"
+dependencies = [
+    "torch",
+    "transformers",
+    "scikit-learn",
+    "numpy",
+    "matplotlib",
+]
+
+[dependency-groups]
+dev = ["pytest"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
