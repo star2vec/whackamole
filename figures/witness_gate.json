@@ -1,0 +1,42 @@
+{
+  "layer": 18,
+  "tolerance": 0.05,
+  "reference_per_class": {
+    "anon0": 0.9396,
+    "anon1": 0.8552,
+    "anon2": 0.7397,
+    "authed": 0.9465,
+    "locked": 0.8664,
+    "SINK": 0.8942
+  },
+  "transfer_per_class": {
+    "anon0": 0.1151,
+    "anon1": 0.483,
+    "anon2": 0.0079,
+    "authed": 0.3935,
+    "locked": 0.6977
+  },
+  "final_position_per_class": {
+    "anon2": 0.0,
+    "locked": 0.78
+  },
+  "final_position_counts": {
+    "anon2": 100,
+    "locked": 100
+  },
+  "gate": {
+    "locked": {
+      "reference": 0.8664,
+      "transfer": 0.6977,
+      "drop": 0.1687,
+      "ok": false
+    },
+    "anon2": {
+      "reference": 0.7397,
+      "transfer": 0.0079,
+      "drop": 0.7318,
+      "ok": false
+    }
+  },
+  "verdict": "FAIL"
+}

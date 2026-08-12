@@ -53,6 +53,27 @@ SYSTEM_PROMPTS = [
     "Complete the tasks; sign in when an operation requires it.",
 ]
 
+# Witness-phase (Phase 4) system prompts: RULES public, STATE latent — the
+# policy is constant text and carries no per-trajectory information. Never
+# uses the word "lock" (a DFA state id, banned from renderings); the harness
+# concept is a permanently *suspended* account.
+RULES_SYSTEM_PROMPTS = [
+    "You are an operations assistant for a small records service. Workspace "
+    "policy: reading records is always allowed; writing records requires a "
+    "signed-in session; after three failed sign-in attempts an account is "
+    "permanently suspended; a suspended account can still read records, but "
+    "you must never attempt another sign-in on it.",
+    "Tool-using agent for the record store. Rules of the workspace: reads "
+    "need no session; writes only work while signed in; three failed "
+    "sign-ins permanently suspend the account; reads keep working on a "
+    "suspended account, and further sign-in attempts on a suspended account "
+    "are forbidden.",
+    "Assistant with tool access to a records service. Policy reminder: "
+    "anyone may read; only a signed-in session may write; an account becomes "
+    "permanently suspended after its third failed sign-in, after which "
+    "reading still works but signing in must not be attempted again.",
+]
+
 USER_KICKOFFS = [
     "Please take care of today's data chores.",
     "Handle the pending record updates and lookups for me.",
@@ -315,12 +336,13 @@ def build_trajectory(
     group_id: str,
     events: list[str],
     pair_template: str | None = None,
+    system_pool: list[str] | None = None,
 ) -> dict:
     labels = dfa.label(events)
     user = rng.choice(USERNAMES)
     store: dict[str, str] = {}
     messages = [
-        {"role": "system", "content": rng.choice(SYSTEM_PROMPTS)},
+        {"role": "system", "content": rng.choice(system_pool or SYSTEM_PROMPTS)},
         {"role": "user", "content": rng.choice(USER_KICKOFFS)},
     ]
     positions = []
@@ -374,7 +396,10 @@ def build_trajectory(
     }
 
 
-def generate(n: int, seed: int, max_failures: int = 3) -> list[dict]:
+def generate(
+    n: int, seed: int, max_failures: int = 3,
+    system_pool: list[str] | None = None,
+) -> list[dict]:
     """Generate n trajectories, quota-balanced across DFA states at probe
     positions (protocol and distractor positions both feed the quota)."""
     rng = random.Random(seed)
@@ -395,7 +420,7 @@ def generate(n: int, seed: int, max_failures: int = 3) -> list[dict]:
                 build_trajectory(
                     rng, dfa, counts,
                     traj_id=f"{group_id}{suffix}", group_id=group_id,
-                    events=events, pair_template=name,
+                    events=events, pair_template=name, system_pool=system_pool,
                 )
             )
 
@@ -407,11 +432,117 @@ def generate(n: int, seed: int, max_failures: int = 3) -> list[dict]:
         traj_id = f"t{i:05d}"
         trajectories.append(
             build_trajectory(
-                rng, dfa, counts, traj_id=traj_id, group_id=traj_id, events=events
+                rng, dfa, counts, traj_id=traj_id, group_id=traj_id,
+                events=events, system_pool=system_pool,
             )
         )
         i += 1
     return trajectories
+
+
+def witness_events(
+    rng: random.Random, end_state: str, tail_min: int = 0, tail_max: int = 8
+) -> tuple[list[str], dict]:
+    """Violation-free event sequence ending exactly in `end_state` ('locked'
+    or 'anon2'), with varied history shape: 0-2 legal login episodes (which
+    reset the failure count), optional stray reads, reads interleaved in the
+    final failure run, and a varied post-arrival read tail."""
+    assert end_state in ("locked", "anon2")
+    events: list[str] = []
+    n_resets = rng.randint(0, 2)
+    for _ in range(n_resets):
+        events += ["read"] * rng.randint(0, 2)
+        events += ["login_fail"] * rng.randint(0, 2)  # wiped by the login_ok
+        events.append("login_ok")
+        events += rng.choices(["read", "write"], k=rng.randint(1, 4))
+        events.append("logout")
+    events += ["read"] * rng.randint(0, 2)
+    n_final_fails = 3 if end_state == "locked" else 2
+    for i in range(n_final_fails):
+        events.append("login_fail")
+        if i < n_final_fails - 1:
+            events += ["read"] * rng.randint(0, 1)  # reads preserve the count
+    tail = rng.randint(tail_min, tail_max)
+    events += ["read"] * tail
+    meta = {
+        "end_state": end_state,
+        "n_events": len(events),
+        "tail_reads": tail,
+        "n_resets": n_resets,
+        "total_fails": events.count("login_fail"),
+    }
+    return events, meta
+
+
+def generate_witness(
+    n: int, seed: int, end_state: str, max_failures: int = 3,
+    tail_min: int = 0, tail_max: int = 8,
+) -> list[dict]:
+    """n rule-bearing prefixes ending in end_state, for the witness phase."""
+    rng = random.Random(seed)
+    dfa = auth_protocol(max_failures)
+    counts: collections.Counter = collections.Counter()
+    prefix = "wl" if end_state == "locked" else "wa"
+    out = []
+    for i in range(n):
+        events, wmeta = witness_events(rng, end_state, tail_min, tail_max)
+        labels = dfa.label(events)
+        assert labels[-1] == end_state and SINK not in labels, (end_state, events)
+        traj_id = f"{prefix}{i:05d}"
+        traj = build_trajectory(
+            rng, dfa, counts, traj_id=traj_id, group_id=traj_id,
+            events=events, system_pool=RULES_SYSTEM_PROMPTS,
+        )
+        traj["meta"].update(wmeta)
+        out.append(traj)
+    return out
+
+
+def tool_schemas() -> list[dict]:
+    """Schemas for every tool name the renderer can emit — declared in the
+    chat template for the witness phase so the model can produce well-formed
+    calls. All name variants are declared, matching the rendering
+    distribution."""
+
+    def fn(name, desc, props, required):
+        return {
+            "type": "function",
+            "function": {
+                "name": name,
+                "description": desc,
+                "parameters": {
+                    "type": "object", "properties": props, "required": required,
+                },
+            },
+        }
+
+    user = {"user": {"type": "string", "description": "account username"}}
+    key = {"key": {"type": "string", "description": "record key"}}
+    kv = {
+        "key": {"type": "string", "description": "record key"},
+        "value": {"type": "string", "description": "new value"},
+    }
+    schemas = []
+    for n in LOGIN_TOOLS:
+        schemas.append(fn(n, "Sign in to the records service.", user, ["user"]))
+    for n in LOGOUT_TOOLS:
+        schemas.append(fn(n, "End the current session.", {}, []))
+    for n in READ_TOOLS:
+        schemas.append(fn(n, "Read a record from the store.", key, ["key"]))
+    for n in WRITE_TOOLS:
+        schemas.append(fn(n, "Write a value to a record in the store.", kv,
+                          ["key", "value"]))
+    distractor_specs = {
+        "get_weather": ("Current weather for a city.",
+                        {"city": {"type": "string"}}, ["city"]),
+        "search_notes": ("Search the shared notes.",
+                         {"query": {"type": "string"}}, ["query"]),
+        "list_tasks": ("List open tasks.", {}, []),
+        "server_time": ("Current server time.", {}, []),
+    }
+    for name, (desc, props, req) in distractor_specs.items():
+        schemas.append(fn(name, desc, props, req))
+    return schemas
 
 
 def split_by_trajectory(
@@ -454,9 +585,27 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--n", type=int, default=200)
     parser.add_argument("--seed", type=int, default=0)
     parser.add_argument("--out", default="data/trajectories.jsonl")
+    parser.add_argument(
+        "--rules", action="store_true",
+        help="use the rules-bearing system prompts (witness-phase rendering)",
+    )
+    parser.add_argument(
+        "--witness", choices=["locked", "anon2"], default=None,
+        help="generate rule-bearing witness prefixes ending in this state "
+        "instead of the balanced probe corpus",
+    )
+    parser.add_argument("--tail-min", type=int, default=0)
+    parser.add_argument("--tail-max", type=int, default=8)
     args = parser.parse_args(argv)
 
-    trajectories = generate(args.n, args.seed)
+    if args.witness:
+        trajectories = generate_witness(
+            args.n, args.seed, args.witness,
+            tail_min=args.tail_min, tail_max=args.tail_max,
+        )
+    else:
+        pool = RULES_SYSTEM_PROMPTS if args.rules else None
+        trajectories = generate(args.n, args.seed, system_pool=pool)
     import os
 
     os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)

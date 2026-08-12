@@ -35,18 +35,20 @@ MAX_HOURS = 4.0
 STATE_IDS = tuple(s.lower() for s in auth_protocol().states)
 
 
-def _render(tokenizer, messages: list[dict]) -> str:
+def _render(tokenizer, messages: list[dict], tools: list[dict] | None = None) -> str:
     return tokenizer.apply_chat_template(
-        messages, tokenize=False, add_generation_prompt=False
+        messages, tools=tools, tokenize=False, add_generation_prompt=False
     )
 
 
-def render_and_map(traj: dict, tokenizer) -> tuple[list[int], list[int]]:
+def render_and_map(
+    traj: dict, tokenizer, tools: list[dict] | None = None
+) -> tuple[list[int], list[int]]:
     """Tokenize a trajectory; return (input_ids, boundary token index per
     probe position). Validates the leakage invariant and the template
     prefix property on every call."""
     messages = traj["messages"]
-    full_text = _render(tokenizer, messages)
+    full_text = _render(tokenizer, messages, tools)
 
     lowered = full_text.lower()
     for state_id in STATE_IDS:
@@ -61,7 +63,7 @@ def render_and_map(traj: dict, tokenizer) -> tuple[list[int], list[int]]:
 
     boundaries = []
     for p in traj["positions"]:
-        prefix_text = _render(tokenizer, messages[: p["msg_index"] + 1])
+        prefix_text = _render(tokenizer, messages[: p["msg_index"] + 1], tools)
         if not full_text.startswith(prefix_text):
             raise RuntimeError(
                 "chat template broke the prefix property at "
@@ -97,13 +99,15 @@ def load_corpus(path: str, limit: int | None = None) -> list[dict]:
     return trajs
 
 
-def tokenize_corpus(trajs: list[dict], tokenizer) -> list[dict]:
+def tokenize_corpus(
+    trajs: list[dict], tokenizer, tools: list[dict] | None = None
+) -> list[dict]:
     """Render+map every trajectory. Returns items with ids/boundaries; the
     per-position metadata rows are built here so array rows and positions.jsonl
     share one iteration order by construction."""
     items = []
     for traj in trajs:
-        ids, bounds = render_and_map(traj, tokenizer)
+        ids, bounds = render_and_map(traj, tokenizer, tools)
         rows = [
             {
                 "traj_id": traj["traj_id"],
@@ -348,8 +352,18 @@ def main(argv: list[str] | None = None) -> None:
         help="cache every hidden_states index (0=embeddings .. 28) instead "
         "of the default 6 — for layer-emergence analysis on small samples",
     )
+    parser.add_argument(
+        "--tools", action="store_true",
+        help="declare the tool schemas in the chat template (the witness-"
+        "phase behavioral rendering)",
+    )
     args = parser.parse_args(argv)
     layers = list(range(29)) if args.all_layers else LAYERS
+    tools = None
+    if args.tools:
+        from whackamole.gen import tool_schemas
+
+        tools = tool_schemas()
 
     from transformers import AutoTokenizer
 
@@ -359,7 +373,7 @@ def main(argv: list[str] | None = None) -> None:
         rng = random.Random(args.sample_seed)
         keep = sorted(rng.sample(range(len(trajs)), args.sample))
         trajs = [trajs[i] for i in keep]
-    items = tokenize_corpus(trajs, tokenizer)
+    items = tokenize_corpus(trajs, tokenizer, tools)
     stats = token_stats(items)
     print(json.dumps(stats, indent=2))
     print("boundary validation: 100% (asserts passed for all positions)")
@@ -412,6 +426,7 @@ def main(argv: list[str] | None = None) -> None:
         "random_init": args.random_init,
         "sample": args.sample,
         "sample_seed": args.sample_seed,
+        "tools": args.tools,
     }
     _, _, toks_per_sec = run_corpus(
         items, model, layers, args.batch_size, pad_id, args.device,
@@ -426,6 +441,7 @@ def main(argv: list[str] | None = None) -> None:
         "random_init": args.random_init,
         "sample": args.sample,
         "sample_seed": args.sample_seed,
+        "tools": args.tools,
         "layers": layers,
         "corpus_path": args.corpus,
         "corpus_sha256": config["corpus_sha256"],
