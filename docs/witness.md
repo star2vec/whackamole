@@ -167,6 +167,59 @@ Structural confound to state in any writeup: disagreement now correlates
 with tail length by construction, so **pooled** agree-vs-disagree
 comparisons are meaningless here; only stratified comparisons count.
 
+## W2 outcome: selection succeeded, instrument failed reliability (2026-08-13)
+
+Pool of 600 (300 true-locked, tails 0–2; 300 true-anon2, tails 2–5) →
+29 matched cells, **68 primary-cell disagreements** (target ≥60) and 145
+mirror-cell disagreements. Selection quantity was never the problem.
+
+**The amended gate turned out to be unsatisfiable by construction.** No
+selection stratum reaches reference accuracy (locked 0.60/0.69 vs ref 0.83;
+anon2 0.52/0.30 vs ref 0.72) — and it cannot: disagreements exist *only*
+where the probe is inaccurate, so demanding reference accuracy in the
+disagreement strata contradicts itself. Ground-truth accuracy is also the
+wrong criterion in principle: the hypothesis is that the probe reads the
+model's *belief* correctly exactly when that belief is wrong about ground
+truth, so validating against ground truth there is circular.
+
+**Replacement check (ground-truth-free): split-half reliability.** Two
+probes fit on disjoint halves of the training trajectories, both applied to
+the selection prefixes. Do independently-fit probes flag the *same*
+prefixes as disagreements?
+
+| cell | n | split-half agreement | both match deployed | median confidence |
+|---|---|---|---|---|
+| locked \| disagree (primary) | 68 | **0.34** | 0.29 | 0.80 |
+| anon2 \| disagree (mirror) | 145 | 0.58 | 0.56 | 0.90 |
+| locked \| agree | 197 | 0.67 | 0.66 | 0.94 |
+| anon2 \| agree | 94 | 0.41 | 0.36 | 0.81 |
+
+**Verdict: the witness experiment is not runnable on this pair.** In the
+primary cell two independently-fit probes agree on which prefixes are
+"disagreements" only 34% of the time — the selection is largely classifier
+noise, so W3 would measure nothing interpretable in either direction.
+Note the readings are *confidently* unstable (median confidence 0.80–0.94):
+confidence would have been a misleading validity check; only reliability
+caught this.
+
+**Interpretation — this follows from the substantive finding, it is not a
+methodology bug.** The witness design assumed the probe reads a real (if
+mistaken) internal belief about the failure count. The reliability test
+says there is no stable belief there to read: the model does not represent
+the 2-vs-3 boundary (bag-ambiguity 0.56, unchanged by stating the rule in
+the prompt), so probes trained to decode it fit noise, and "probe/harness
+disagreement" at this pair is arbitrary.
+
+**Methodological lesson worth reporting** (bears on claim (c) in
+docs/LITERATURE.md): probe confusions are not automatically usable as
+red-team instruments or monitor signals. A confusion must first be shown to
+be *systematic* rather than *noisy* — split-half reliability of the
+disagreement set is the cheap test, and it should precede any behavioral
+experiment built on disagreement.
+
+W3 NOT RUN. Pre-committed threshold was ≥0.80 primary-cell agreement;
+observed 0.34.
+
 ## Confounds pre-registered
 
 - Disagreement correlates with genuinely harder histories: that is partly

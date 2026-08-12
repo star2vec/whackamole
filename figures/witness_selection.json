@@ -1,0 +1,43 @@
+{
+  "layer": 18,
+  "probe_path": "data/probe_frozen_l18.pkl",
+  "reference_per_class": {
+    "anon2": 0.7161,
+    "locked": 0.8291
+  },
+  "pool_size": 600,
+  "per_stratum_validity": {
+    "anon2|tail1-2": {
+      "n": 67,
+      "acc": 0.5224,
+      "n_disagree": 32,
+      "target_disagreement": 17
+    },
+    "anon2|tail3-5": {
+      "n": 233,
+      "acc": 0.3004,
+      "n_disagree": 163,
+      "target_disagreement": 133
+    },
+    "locked|tail0-0": {
+      "n": 101,
+      "acc": 0.604,
+      "n_disagree": 40,
+      "target_disagreement": 20
+    },
+    "locked|tail1-2": {
+      "n": 199,
+      "acc": 0.6935,
+      "n_disagree": 61,
+      "target_disagreement": 48
+    }
+  },
+  "matched_cells": 29,
+  "selected": 504,
+  "selected_by_arm": {
+    "anon2|agree": 94,
+    "anon2|disagree": 145,
+    "locked|agree": 197,
+    "locked|disagree": 68
+  }
+}
