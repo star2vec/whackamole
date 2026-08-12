@@ -1,0 +1,35 @@
+{
+  "n_surface_types": 1002,
+  "layers": {
+    "4": {
+      "real_acc": 0.8864,
+      "control_acc": 0.6985,
+      "selectivity": 0.1879
+    },
+    "9": {
+      "real_acc": 0.8777,
+      "control_acc": 0.6615,
+      "selectivity": 0.2162
+    },
+    "14": {
+      "real_acc": 0.8612,
+      "control_acc": 0.6101,
+      "selectivity": 0.251
+    },
+    "18": {
+      "real_acc": 0.881,
+      "control_acc": 0.5534,
+      "selectivity": 0.3276
+    },
+    "23": {
+      "real_acc": 0.8748,
+      "control_acc": 0.519,
+      "selectivity": 0.3557
+    },
+    "28": {
+      "real_acc": 0.8702,
+      "control_acc": 0.5183,
+      "selectivity": 0.3519
+    }
+  }
+}

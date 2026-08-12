@@ -21,6 +21,7 @@ import argparse
 import hashlib
 import json
 import os
+import random
 import time
 
 from whackamole.protocol import auth_protocol
@@ -331,12 +332,33 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--device", default="mps")
     parser.add_argument("--model", default=MODEL_ID)
+    parser.add_argument(
+        "--random-init", action="store_true",
+        help="use an untrained (randomly initialized) model of the same "
+        "architecture — the Belinkov-style control baseline",
+    )
+    parser.add_argument(
+        "--sample", type=int, default=None,
+        help="seeded random subsample of N trajectories (unlike --limit, "
+        "not biased toward the pair trajectories at the file's front)",
+    )
+    parser.add_argument("--sample-seed", type=int, default=0)
+    parser.add_argument(
+        "--all-layers", action="store_true",
+        help="cache every hidden_states index (0=embeddings .. 28) instead "
+        "of the default 6 — for layer-emergence analysis on small samples",
+    )
     args = parser.parse_args(argv)
+    layers = list(range(29)) if args.all_layers else LAYERS
 
     from transformers import AutoTokenizer
 
     tokenizer = AutoTokenizer.from_pretrained(args.model)
     trajs = load_corpus(args.corpus, args.limit)
+    if args.sample is not None:
+        rng = random.Random(args.sample_seed)
+        keep = sorted(rng.sample(range(len(trajs)), args.sample))
+        trajs = [trajs[i] for i in keep]
     items = tokenize_corpus(trajs, tokenizer)
     stats = token_stats(items)
     print(json.dumps(stats, indent=2))
@@ -345,8 +367,20 @@ def main(argv: list[str] | None = None) -> None:
     import torch
     from transformers import AutoModelForCausalLM
 
-    print(f"loading {args.model} on {args.device} (fp16)...", flush=True)
-    model = AutoModelForCausalLM.from_pretrained(args.model, torch_dtype=torch.float16)
+    if args.random_init:
+        from transformers import AutoConfig
+
+        print(f"initializing UNTRAINED {args.model} architecture on "
+              f"{args.device} (fp16, seed 0)...", flush=True)
+        torch.manual_seed(0)
+        model = AutoModelForCausalLM.from_config(
+            AutoConfig.from_pretrained(args.model), torch_dtype=torch.float16
+        )
+    else:
+        print(f"loading {args.model} on {args.device} (fp16)...", flush=True)
+        model = AutoModelForCausalLM.from_pretrained(
+            args.model, torch_dtype=torch.float16
+        )
     model = model.to(args.device).eval()
     pad_id = tokenizer.pad_token_id or 0
 
@@ -356,7 +390,7 @@ def main(argv: list[str] | None = None) -> None:
         mid = len(by_len) // 2
         sample = by_len[max(0, mid - 2 * args.batch_size) : mid + 2 * args.batch_size]
         _, _, toks_per_sec = run_corpus(
-            sample, model, LAYERS, args.batch_size, pad_id, args.device
+            sample, model, layers, args.batch_size, pad_id, args.device
         )
         projected_h = stats["total_tokens"] / toks_per_sec / 3600
         print(f"measured {toks_per_sec:,.0f} tok/s on {len(sample)} trajectories")
@@ -371,22 +405,28 @@ def main(argv: list[str] | None = None) -> None:
     config = {
         "corpus_sha256": sha256_file(args.corpus),
         "model_id": args.model,
-        "layers": LAYERS,
+        "layers": layers,
         "batch_size": args.batch_size,
         "limit": args.limit,
         "n_items": len(items),
+        "random_init": args.random_init,
+        "sample": args.sample,
+        "sample_seed": args.sample_seed,
     }
     _, _, toks_per_sec = run_corpus(
-        items, model, LAYERS, args.batch_size, pad_id, args.device,
+        items, model, layers, args.batch_size, pad_id, args.device,
         out_dir=args.out, config=config,
     )
-    n_positions = assemble_shards(args.out, LAYERS)
+    n_positions = assemble_shards(args.out, layers)
     assert n_positions == stats["n_positions"], (
         f"assembled {n_positions} rows, expected {stats['n_positions']}"
     )
     meta = {
         "model_id": args.model,
-        "layers": LAYERS,
+        "random_init": args.random_init,
+        "sample": args.sample,
+        "sample_seed": args.sample_seed,
+        "layers": layers,
         "corpus_path": args.corpus,
         "corpus_sha256": config["corpus_sha256"],
         "batch_size": args.batch_size,
@@ -395,7 +435,7 @@ def main(argv: list[str] | None = None) -> None:
     }
     with open(os.path.join(args.out, "meta.json"), "w") as f:
         json.dump(meta, f, indent=2)
-    print(f"saved {n_positions} positions x {len(LAYERS)} layers to {args.out}")
+    print(f"saved {n_positions} positions x {len(layers)} layers to {args.out}")
 
 
 if __name__ == "__main__":
