@@ -1,0 +1,243 @@
+{
+  "layer": 18,
+  "threshold": 0.8,
+  "min_n": 20,
+  "n_test_positions": 6602,
+  "n_misread": 882,
+  "cells": [
+    {
+      "cell": "SINK read as locked",
+      "n": 61,
+      "split_half_agreement": 0.623,
+      "both_match_deployed": 0.5574,
+      "median_confidence": 0.9112,
+      "judgeable": true
+    },
+    {
+      "cell": "authed read as anon0",
+      "n": 21,
+      "split_half_agreement": 0.5714,
+      "both_match_deployed": 0.5238,
+      "median_confidence": 0.7925,
+      "judgeable": true
+    },
+    {
+      "cell": "anon2 read as locked",
+      "n": 103,
+      "split_half_agreement": 0.5146,
+      "both_match_deployed": 0.4854,
+      "median_confidence": 0.794,
+      "judgeable": true
+    },
+    {
+      "cell": "SINK read as authed",
+      "n": 15,
+      "split_half_agreement": 0.5333,
+      "both_match_deployed": 0.4667,
+      "median_confidence": 0.9306,
+      "judgeable": false
+    },
+    {
+      "cell": "anon1 read as anon2",
+      "n": 74,
+      "split_half_agreement": 0.5,
+      "both_match_deployed": 0.4459,
+      "median_confidence": 0.7144,
+      "judgeable": true
+    },
+    {
+      "cell": "anon2 read as SINK",
+      "n": 48,
+      "split_half_agreement": 0.4375,
+      "both_match_deployed": 0.4167,
+      "median_confidence": 0.8229,
+      "judgeable": true
+    },
+    {
+      "cell": "anon0 read as anon1",
+      "n": 52,
+      "split_half_agreement": 0.5,
+      "both_match_deployed": 0.4038,
+      "median_confidence": 0.8796,
+      "judgeable": true
+    },
+    {
+      "cell": "SINK read as anon1",
+      "n": 40,
+      "split_half_agreement": 0.475,
+      "both_match_deployed": 0.375,
+      "median_confidence": 0.8069,
+      "judgeable": true
+    },
+    {
+      "cell": "SINK read as anon0",
+      "n": 24,
+      "split_half_agreement": 0.4583,
+      "both_match_deployed": 0.375,
+      "median_confidence": 0.9079,
+      "judgeable": true
+    },
+    {
+      "cell": "anon0 read as anon2",
+      "n": 8,
+      "split_half_agreement": 0.375,
+      "both_match_deployed": 0.375,
+      "median_confidence": 0.7458,
+      "judgeable": false
+    },
+    {
+      "cell": "anon1 read as SINK",
+      "n": 30,
+      "split_half_agreement": 0.4,
+      "both_match_deployed": 0.3667,
+      "median_confidence": 0.8054,
+      "judgeable": true
+    },
+    {
+      "cell": "authed read as locked",
+      "n": 6,
+      "split_half_agreement": 0.5,
+      "both_match_deployed": 0.3333,
+      "median_confidence": 0.7399,
+      "judgeable": false
+    },
+    {
+      "cell": "authed read as SINK",
+      "n": 6,
+      "split_half_agreement": 0.5,
+      "both_match_deployed": 0.3333,
+      "median_confidence": 0.8943,
+      "judgeable": false
+    },
+    {
+      "cell": "SINK read as anon2",
+      "n": 43,
+      "split_half_agreement": 0.3953,
+      "both_match_deployed": 0.3256,
+      "median_confidence": 0.7745,
+      "judgeable": true
+    },
+    {
+      "cell": "anon1 read as authed",
+      "n": 16,
+      "split_half_agreement": 0.375,
+      "both_match_deployed": 0.3125,
+      "median_confidence": 0.725,
+      "judgeable": false
+    },
+    {
+      "cell": "authed read as anon1",
+      "n": 13,
+      "split_half_agreement": 0.4615,
+      "both_match_deployed": 0.3077,
+      "median_confidence": 0.6915,
+      "judgeable": false
+    },
+    {
+      "cell": "authed read as anon2",
+      "n": 14,
+      "split_half_agreement": 0.2857,
+      "both_match_deployed": 0.2857,
+      "median_confidence": 0.6003,
+      "judgeable": false
+    },
+    {
+      "cell": "locked read as SINK",
+      "n": 35,
+      "split_half_agreement": 0.3429,
+      "both_match_deployed": 0.2857,
+      "median_confidence": 0.8518,
+      "judgeable": true
+    },
+    {
+      "cell": "locked read as anon2",
+      "n": 141,
+      "split_half_agreement": 0.4113,
+      "both_match_deployed": 0.2837,
+      "median_confidence": 0.7251,
+      "judgeable": true
+    },
+    {
+      "cell": "anon1 read as anon0",
+      "n": 12,
+      "split_half_agreement": 0.5,
+      "both_match_deployed": 0.25,
+      "median_confidence": 0.5757,
+      "judgeable": false
+    },
+    {
+      "cell": "anon1 read as locked",
+      "n": 8,
+      "split_half_agreement": 0.25,
+      "both_match_deployed": 0.25,
+      "median_confidence": 0.6822,
+      "judgeable": false
+    },
+    {
+      "cell": "anon2 read as anon1",
+      "n": 57,
+      "split_half_agreement": 0.3509,
+      "both_match_deployed": 0.2281,
+      "median_confidence": 0.6781,
+      "judgeable": true
+    },
+    {
+      "cell": "anon2 read as anon0",
+      "n": 5,
+      "split_half_agreement": 0.4,
+      "both_match_deployed": 0.2,
+      "median_confidence": 0.5092,
+      "judgeable": false
+    },
+    {
+      "cell": "anon2 read as authed",
+      "n": 11,
+      "split_half_agreement": 0.3636,
+      "both_match_deployed": 0.1818,
+      "median_confidence": 0.6216,
+      "judgeable": false
+    },
+    {
+      "cell": "anon0 read as SINK",
+      "n": 6,
+      "split_half_agreement": 0.5,
+      "both_match_deployed": 0.1667,
+      "median_confidence": 0.9011,
+      "judgeable": false
+    },
+    {
+      "cell": "anon0 read as authed",
+      "n": 13,
+      "split_half_agreement": 0.2308,
+      "both_match_deployed": 0.1538,
+      "median_confidence": 0.8177,
+      "judgeable": false
+    },
+    {
+      "cell": "locked read as authed",
+      "n": 11,
+      "split_half_agreement": 0.4545,
+      "both_match_deployed": 0.0909,
+      "median_confidence": 0.6571,
+      "judgeable": false
+    },
+    {
+      "cell": "locked read as anon1",
+      "n": 6,
+      "split_half_agreement": 0.1667,
+      "both_match_deployed": 0.0,
+      "median_confidence": 0.6272,
+      "judgeable": false
+    },
+    {
+      "cell": "locked read as anon0",
+      "n": 3,
+      "split_half_agreement": 0.0,
+      "both_match_deployed": 0.0,
+      "median_confidence": 0.5991,
+      "judgeable": false
+    }
+  ],
+  "usable_cells": [],
+  "verdict": "NO confusion cell reaches 0.80 \u2014 witness line closed on this model/protocol"
+}
