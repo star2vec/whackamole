@@ -10,7 +10,7 @@ which makes them canonical rather than hand-picked — and makes probe errors
 concrete future where the agent should misjudge legality. (That pitch has an
 asterisk now; see finding 4.)
 
-Write-up: [coming soon]. Model: Qwen2.5-1.5B-Instruct, prefill
+Write-up: [<a href="https://www.lesswrong.com/posts/LzeZW9PvR6Njc9ngr/whack-a-mole-with-a-broken-hammer-does-a-model-internally">LessWrong article</a>]. Model: Qwen2.5-1.5B-Instruct, prefill
 only. ~4,000 latent-state trajectories, 66k labeled positions.
 
 ## Findings
